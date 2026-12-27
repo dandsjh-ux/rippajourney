@@ -169,7 +169,7 @@ function drawThornwick(c, b) {
   line(c, 'M-52 -96 Q0 -70 52 -96', OUT, 9); line(c, 'M-52 -96 Q0 -70 52 -96', '#b08a4a', 5); line(c, 'M0 -162 L0 -86', '#3b5644', 4);
   line(c, 'M-46 -70 C-20 -110 20 -90 44 -140', OUT, 11); line(c, 'M-46 -70 C-20 -110 20 -90 44 -140', '#7a4f3a', 6); for (const [x, y, r] of [[-26, -92, -1], [2, -101, .4], [28, -118, -.4]]) { c.save(); c.translate(x, y); c.rotate(r); cel(c, 'M-5 3 L0 -14 L5 3 Z', '#d9c79a', '#a08a5c', { lw: 2.5 }); c.restore(); }
   // the word seal on his chest
-  if (b.seal) drawSeal(c, b.seal, 0, -118, b.t);
+  if (b.seal) drawSeal(c, cs(b.seal), 0, -118, b.t);
   // head
   c.save(); c.translate(8, -170); c.rotate((b.stun > 0 ? .25 : 0) + Math.sin(b.t * 2) * .02);
   for (const k of [-1, 1]) { c.save(); c.scale(k, 1); line(c, 'M18 -46 C34 -62 40 -78 34 -100 M36 -70 C48 -74 56 -84 56 -96', OUT, 12); line(c, 'M18 -46 C34 -62 40 -78 34 -100 M36 -70 C48 -74 56 -84 56 -96', '#8a5c40', 7); c.restore(); }
@@ -194,7 +194,7 @@ function drawBlot(c, b) { // King Blot floats: 0,0 is the middle of his body
   const ec = b.stage > 1 ? '#ff4d6d' : '#c78bff'; if (b.stun > 0) line(c, 'M-28 -22 l16 14 m0 -14 l-16 14 M12 -22 l16 14 m0 -14 l-16 14', OUT, 5); else { c.fillStyle = OUT; c.fill(P('M-34 -26 Q-16 -30 -8 -10 Q-24 2 -34 -26 Z M34 -26 Q16 -30 8 -10 Q24 2 34 -26 Z')); dot(c, -19 + (b.look || 0) * 2, -15, 4.5, ec); dot(c, 19 + (b.look || 0) * 2, -15, 4.5, ec); }
   if (b.mouth) { dot(c, 0, 20, 12, OUT, 10 * b.mouth + 2); } else line(c, 'M-16 18 Q0 10 16 18', OUT, 4); line(c, 'M-30 4 Q-32 20 -28 34 M28 2 Q30 16 27 28', OUT, 4);
   cel(c, 'M-44 -46 L-52 -92 L-26 -70 L0 -102 L26 -70 L52 -92 L44 -46 Q0 -60 -44 -46 Z', '#f0bf4c', '#b57f28', { lw: 5, hi: 'rgba(255,255,255,.6)', hp: [-22, -64, 6, 3, .6] }); dot(c, 0, -68, 7, OUT); dot(c, 0, -68, 4.5, '#d8506e'); c.restore();
-  if (b.seal) drawSeal(c, b.seal, 0, 24, t);
+  if (b.seal) drawSeal(c, cs(b.seal), 0, 24, t);
   c.restore();
 }
 function drawHand(c, h) { c.save(); c.scale(h.side, 1); const g = h.grip || 0; for (let i = 0; i < 4; i++) { c.save(); c.translate(-24 + i * 16, -10); c.rotate((i - 1.5) * .16 * (1 - g)); cel(c, P(`M-8 6 C-10 -20 -8 -34 0 -${44 - g * 22} C8 -34 10 -20 8 6 Z`), '#3b2f63', '#1f1738', { lw: 4, line: '#0d0920' }); c.restore(); } cel(c, 'M-34 -8 C-36 22 -18 40 2 40 C26 40 38 16 34 -10 Q0 -22 -34 -8 Z', '#3b2f63', '#1f1738', { lw: 4, line: '#0d0920' }); c.save(); c.translate(-32, 8); c.rotate(-.8 + g * .6); cel(c, 'M-8 8 C-12 -12 -8 -26 0 -30 C10 -24 10 -8 8 8 Z', '#3b2f63', '#1f1738', { lw: 4, line: '#0d0920' }); c.restore(); cel(c, 'M-22 34 Q2 46 26 32 L24 46 Q2 56 -20 46 Z', '#f0bf4c', '#b57f28', { lw: 3 }); c.restore(); }

@@ -21,8 +21,9 @@ a phone, serve the folder (`python3 -m http.server`) and open the address.
 | Staff | Orange button | J or click |
 | Cast | Write a word with your finger | Hold the mouse button and write |
 
-Time slows down while you write. Big capital letters are easiest to read, and
-the game learns your handwriting as you play. If writing is hard, turn on
+Time slows down while you write. Capital letters, small letters and a capital
+first letter all work (ZAP, zap, Zap), and the game learns your handwriting as
+you play. The **Small letters** setting shows the words and lessons as zap. If writing is hard, turn on
 **Easy spells** in Settings and tap the words instead.
 
 ## Files

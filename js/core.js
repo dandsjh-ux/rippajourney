@@ -7,6 +7,7 @@ const ease = t => t * t * (3 - 2 * t);
 const outBack = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
 const sign = v => v < 0 ? -1 : 1;
 const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const cs = w => save.opt.small ? w.toLowerCase().replace('fl', 'f\u200cl') : w; // show words in small letters, if the player likes that (and never join f and l)
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const hash = (x, y = 0, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -15,7 +16,7 @@ const approach = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d
 
 /* ---------- save data ---------- */
 const SAVE_KEY = 'rippas-journey-1';
-const freshSave = () => ({ gems: 0, unlocked: 1, spells: {}, hearts: 5, ink: 100, done: {}, letters: {}, seen: {}, hand: {}, opt: { music: .6, sfx: .8, easy: false, lefty: false, shake: true } });
+const freshSave = () => ({ gems: 0, unlocked: 1, spells: {}, hearts: 5, ink: 100, done: {}, letters: {}, seen: {}, hand: {}, opt: { music: .6, sfx: .8, easy: false, small: false, lefty: false, shake: true } });
 let save = freshSave();
 function loadSave() {
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.spells) { const f = freshSave(); save = Object.assign(f, s, { opt: Object.assign(f.opt, s.opt) }); } } catch (e) { }

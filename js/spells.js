@@ -72,7 +72,7 @@ const Ink = {
     if (!this.strokes.length) return; const lex = this.lexicon(); if (!lex.length) return;
     const r = this.last || (this.last = Recog.read(this.strokes, lex)); if (!r) return; const gap = r.second - r.cost, learn = Game.state === 'learn', lim = learn ? .185 : lex.length < 4 ? .165 : Recog.OK;
     if (!final) { this.sure = r.cost < Recog.SURE + (learn ? .02 : 0) && gap > .02; return; }
-    if (r.cost < lim && (gap > .004 || r.cost < .1)) { if (r.groups && (learn || r.cost < .11 && gap > .025)) Recog.learn(r.word, r.groups); this.done(r.word); } else this.fail(r);
+    if (r.cost < lim && (gap > .004 || r.cost < .1)) { if (r.groups && (learn || r.cost < .11 && gap > .025)) Recog.learn(r.word, r.groups, r.cases); this.done(r.word); } else this.fail(r);
   },
   update(dt) {
     if (this.flash) { this.flash.t += dt; if (this.flash.t > .55) this.flash = null; }
@@ -80,7 +80,7 @@ const Ink = {
     this.idle += dt; if (this.idle > (this.sure ? .28 : Game.state === 'learn' ? 1.05 : .85)) { this.sure = false; this.check(true); }
   },
   done(w) { this.flash = { s: this.strokes, t: 0, c: SPELLS[w].col, ok: true }; this.reset(); Sound.play('good'); buzz(20); if (Game.state === 'learn') Learn.wrote(w); else Game.castWord(w); },
-  fail(r) { const n = Recog.len(this.strokes.flat()); this.flash = { s: this.strokes, t: 0, c: '#8d87a8', ok: false }; this.reset(); Sound.play('bad'); if (Game.state === 'learn') Learn.missed(); else if (n > 60) Game.say(r && r.cost < .23 ? 'Almost! Was that ' + r.word + '? Try again.' : 'I cannot read that. Try big capital letters.', 2.2); },
+  fail(r) { const n = Recog.len(this.strokes.flat()); this.flash = { s: this.strokes, t: 0, c: '#8d87a8', ok: false }; this.reset(); Sound.play('bad'); if (Game.state === 'learn') Learn.missed(); else if (n > 60) Game.say(r && r.cost < .23 ? 'Almost! Was that ' + cs(r.word) + '? Try again.' : 'I cannot read that. Write bigger, with a space between the letters.', 2.2); },
 };
 /* Learning a new word: read the card, then write it twice */
 const Learn = {
