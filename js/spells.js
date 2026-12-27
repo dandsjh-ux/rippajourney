@@ -22,7 +22,7 @@ const Magic = {
     const tip = Rippa.staffTip(p), X = p.x + tip[0], Y = p.y + tip[1]; G.ring(X, Y, S.col, 60); for (let i = 0; i < 12; i++) G.spark(X, Y, S.col);
     this[w](G, p, lv, X, Y);
   },
-  near(G, x, y, r, n, skip = []) { return G.foes.filter(f => f.hp > 0 && !f.hidden && !skip.includes(f) && Math.hypot(f.x - x, f.y - f.h / 2 - y) < r).sort((a, b) => Math.hypot(a.x - x, a.y - a.h / 2 - y) - Math.hypot(b.x - x, b.y - b.h / 2 - y)).slice(0, n); },
+  near(G, x, y, r, n, skip = []) { return G.foes.filter(f => f.hp > 0 && !f.hidden && !skip.includes(f) && Math.hypot(f.x - x, f.y - f.h / 2 - y) < r + (f.boss ? 110 : 0)).sort((a, b) => Math.hypot(a.x - x, a.y - a.h / 2 - y) - Math.hypot(b.x - x, b.y - b.h / 2 - y)).slice(0, n); },
   ZAP(G, p, lv, X, Y) {
     let x = X, y = Y, hit = [], n = [1, 3, 6][lv - 1], dmg = [4, 5, 7][lv - 1]; for (const c of G.ents) if (c.k === 'crystal' && !c.on && Math.abs(c.x - p.x) < 340 && Math.abs(c.y - p.y) < 260) { G.bolt(X, Y, c.x, c.y - 34); G.power(c); }
     // an enemy in front of you comes first
@@ -58,6 +58,7 @@ const Magic = {
 const Ink = {
   strokes: [], live: new Map(), idle: 0, active: false, held: 0, msg: 0, flash: null,
   reset() { this.strokes = []; this.live.clear(); this.idle = 0; this.active = false; this.held = 0; },
+  box() { const a = this.strokes.flat(), X = a.map(p => p[0]), Y = a.map(p => p[1]); return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; },
   can() { return Game.state === 'play' && Game.p.hp > 0 && known().length > 0 && !Game.cut || Game.state === 'learn' && Learn.step === 'write'; },
   down(id, x, y) { if (!this.can()) { if (Game.state === 'play' && !input.touch) { input.fireP = true; } return; } const s = [[x, y]]; s.t = performance.now(); this.live.set(id, s); this.idle = 0; },
   move(id, x, y) { const s = this.live.get(id); if (!s) return; const l = s[s.length - 1], d = Math.hypot(x - l[0], y - l[1]); if (d < 2.5) return; s.push([x, y]); if (!s.on && Recog.len(s) > 9) { s.on = true; this.strokes.push(s); if (!this.active) { this.active = true; this.held = 0; Sound.play('page'); } } if (s.on && Math.random() < .25) Sound.play('pen'); },

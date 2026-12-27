@@ -26,14 +26,14 @@ function writeSave() { save.hand = Recog.own; try { localStorage.setItem(SAVE_KE
 /* ---------- screen ---------- */
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false });
-const view = { w: 960, h: 540, s: 1, portrait: false, gh: 540, zoom: 1, safe: { l: 0, r: 0, t: 0, b: 0 } };
+const view = { w: 960, h: 540, s: 1, portrait: false, gh: 540, zoom: 1, max: 2.4, safe: { l: 0, r: 0, t: 0, b: 0 } };
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect(), W = Math.max(200, r.width), H = Math.max(200, r.height);
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   view.portrait = H > W * 1.05;
   if (view.portrait) { view.w = 540; view.h = 540 * H / W; view.gh = Math.max(view.h * .58, view.h - 470); view.zoom = .84; }
   else { view.h = 540; view.w = 540 * W / H; view.gh = 540; view.zoom = 1.12; if (view.w < 860) { view.w = 860; view.h = 860 * H / W; view.gh = view.h; } }
-  let scale = W * dpr / view.w; const max = 2.4; if (scale > max) scale = max;
+  let scale = W * dpr / view.w; const max = view.max; if (scale > max) scale = max;
   view.s = scale; view.css = W / view.w;
   canvas.width = Math.round(view.w * scale); canvas.height = Math.round(view.h * scale);
   const cs = getComputedStyle(document.documentElement);
@@ -44,7 +44,7 @@ function resize() {
 }
 
 /* ---------- input: keys, on-screen pad and the pen ---------- */
-const input = { left: false, right: false, up: false, down: false, jump: false, jumpP: false, fire: false, fireP: false, stick: 0, stickY: 0, touch: false };
+const input = { left: false, right: false, up: false, down: false, jump: false, jumpP: false, fire: false, fireP: false, stick: 0, stickY: 0, touch: !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) };
 const keys = {};
 const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', KeyK: 'jump', ArrowDown: 'down', KeyS: 'down', KeyJ: 'fire', KeyX: 'fire', KeyF: 'fire' };
 addEventListener('keydown', e => {
@@ -80,8 +80,9 @@ canvas.addEventListener('pointerdown', e => {
     if (near(L.book, 1.2) && Game.playing()) { UI.book(); return; }
   }
   if (Game.playing() && input.touch) {
-    if (near(L.jump)) { pens.set(e.pointerId, 'jump'); input.jumpT = true; input.jumpP = true; buzz(8); return; }
-    if (near(L.fire)) { pens.set(e.pointerId, 'fire'); input.fireT = true; input.fireP = true; return; }
+    const b = Ink.active && Ink.box(), pen = b && x > b[0] - 130 && x < b[2] + 130 && y > b[1] - 130 && y < b[3] + 130; // still writing: do not press buttons
+    if (!pen && near(L.jump)) { pens.set(e.pointerId, 'jump'); input.jumpT = true; input.jumpP = true; buzz(8); return; }
+    if (!pen && near(L.fire)) { pens.set(e.pointerId, 'fire'); input.fireT = true; input.fireP = true; return; }
     if (near(L.stick, 1.5) && pad.stick.id === null) { pens.set(e.pointerId, 'stick'); pad.stick.id = e.pointerId; moveStick(x, y, L); return; }
   }
   pens.set(e.pointerId, 'ink'); Ink.down(e.pointerId, x, y);
